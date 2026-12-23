@@ -6,7 +6,7 @@
 
 SwiftUI catalog for postage stamps. Sign in with Firebase, browse the catalog, keep a cart, and check out with cash or a Stripe card payment.
 
-## What a reviewer will see
+## What you will see
 
 - SwiftUI screens split into views, view models, and services
 - Firebase Authentication, Firestore, and Storage
