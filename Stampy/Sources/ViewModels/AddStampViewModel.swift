@@ -15,7 +15,11 @@ final class AddStampViewModel: ObservableObject {
     @Published var isUploading = false
     @Published var errorMessage: String?
 
-    private let stampService = StampService()
+    private let stampService: any StampCatalogServing
+
+    init(stampService: any StampCatalogServing = StampService()) {
+        self.stampService = stampService
+    }
 
     var canUpload: Bool {
         image != nil

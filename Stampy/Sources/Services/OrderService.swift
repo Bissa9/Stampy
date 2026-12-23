@@ -12,49 +12,15 @@ final class OrderService {
         buyerId: String,
         paymentMethod: OrderPaymentMethod
     ) async throws -> String {
-        guard !stamps.isEmpty else {
-            throw NSError(
-                domain: "OrderService",
-                code: 0,
-                userInfo: [NSLocalizedDescriptionKey: "Cart is empty."]
-            )
-        }
-
-        let items: [OrderItem] = stamps.compactMap { stamp in
-            guard
-                let id = stamp.id,
-                let price = stamp.price
-            else {
-                return nil
-            }
-
-            return OrderItem(
-                id: id,
-                name: stamp.name,
-                imageURL: stamp.imageURL,
-                price: price,
-                quantity: stamp.quantity
-            )
-        }
-
-        guard !items.isEmpty else {
-            throw NSError(
-                domain: "OrderService",
-                code: 1,
-                userInfo: [NSLocalizedDescriptionKey: "No priced items in cart."]
-            )
-        }
-
-        let total = items.reduce(0) { $0 + ($1.price * Double($1.quantity)) }
+        let draft = try OrderDraft.make(from: stamps)
         let now = Timestamp(date: Date())
-        let sellerId = stamps.first?.ownerId ?? "unknown"
 
         let order = Order(
             id: nil,
             buyerId: buyerId,
-            sellerId: sellerId,
-            items: items,
-            totalPrice: total,
+            sellerId: draft.sellerId,
+            items: draft.items,
+            totalPrice: draft.totalPrice,
             status: .pending,
             paymentMethod: paymentMethod.rawValue,
             stripePaymentIntentId: nil,

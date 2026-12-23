@@ -15,20 +15,6 @@ struct HomeView: View {
     @State private var searchText = ""
     @State private var selectedCategory: String? = nil
 
-    private let preferredCategoryOrder = [
-        "All",
-        "Rubbers",
-        "Inks",
-        "Paris stamps",
-        "Envelopes",
-        "Ancient stamps",
-        "Papers",
-        "Rare",
-        "New Arrivals",
-        "Under $25",
-        "Under $50"
-    ]
-
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -136,52 +122,12 @@ struct HomeView: View {
         }
     }
 
-    // 🔹 Category filter, then live search (name, description, category, country, tags, year).
     var filteredStamps: [Stamp] {
-        let categoryFiltered: [Stamp]
-        if let category = selectedCategory, category != "All" {
-            let lowered = category.lowercased()
-            categoryFiltered = vm.stamps.filter { stamp in
-                let stampCategory = stamp.category?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
-                switch lowered {
-                case "rare":
-                    return stamp.tags?.contains(where: { $0.lowercased() == "rare" }) == true
-                        || stampCategory == "rare"
-                case "new arrivals":
-                    return true
-                case "under $25":
-                    return (stamp.price ?? .greatestFiniteMagnitude) <= 25
-                case "under $50":
-                    return (stamp.price ?? .greatestFiniteMagnitude) <= 50
-                default:
-                    return MenuCategories.matches(stamp.category, category: category)
-                        || MenuCategories.matches(stamp.menuCategory, category: category)
-                }
-            }
-        } else {
-            categoryFiltered = vm.stamps
-        }
-
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return categoryFiltered }
-
-        return categoryFiltered.filter { stampMatchesSearch($0, query: query) }
-    }
-
-    private func stampMatchesSearch(_ stamp: Stamp, query: String) -> Bool {
-        let q = query.lowercased()
-        if stamp.name.lowercased().contains(q) { return true }
-        if let description = stamp.description, description.lowercased().contains(q) { return true }
-        if let category = stamp.category, category.lowercased().contains(q) { return true }
-        if let menuCategory = stamp.menuCategory, menuCategory.lowercased().contains(q) { return true }
-        if let country = stamp.country, country.lowercased().contains(q) { return true }
-        if let tags = stamp.tags, tags.contains(where: { $0.lowercased().contains(q) }) { return true }
-        if let year = stamp.year, String(year).contains(query) { return true }
-        if let price = stamp.price {
-            let priceStr = String(format: "%.2f", price)
-            if priceStr.contains(query) || String(Int(price)) == query { return true }
-        }
-        return false
+        CatalogFilter.apply(
+            stamps: vm.stamps,
+            selectedCategory: selectedCategory,
+            searchText: searchText
+        )
     }
 
     private var emptyResultsMessage: String {
@@ -193,24 +139,7 @@ struct HomeView: View {
     }
 
     private var categories: [String] {
-        let existing = Set(
-            vm.stamps.compactMap {
-                $0.category?.trimmingCharacters(in: .whitespacesAndNewlines)
-            }
-            .filter { !$0.isEmpty }
-            .map(MenuCategories.displayName)
-        )
-
-        var combined: [String] = []
-        for category in preferredCategoryOrder where category == "All" || existing.contains(category) {
-            combined.append(category)
-        }
-
-        let leftovers = existing
-            .filter { !combined.contains($0) }
-            .sorted()
-        combined.append(contentsOf: leftovers)
-        return combined.isEmpty ? ["All"] : combined
+        CatalogFilter.categoryChips(from: vm.stamps)
     }
 }
 

@@ -39,7 +39,7 @@ struct StampyApp: App {
 
     private var authenticatedRoot: some View {
         ZStack {
-            if authVM.userSession != nil {
+            if authVM.isSignedIn {
                 TabView {
                     HomeView()
                     .tabItem {

@@ -17,10 +17,7 @@ struct LoginView: View, AuthenticationFormProtocol {
     @Environment(\.dismiss) var dismiss
     
     var formIsValid: Bool {
-        return !email.isEmpty
-            && email.contains("@")
-            && !password.isEmpty
-            && password.count >= 8
+        AuthFormRules.loginIsValid(email: email, password: password)
     }
     
     var body: some View {

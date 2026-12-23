@@ -19,12 +19,12 @@ struct RegistrationView: View, AuthenticationFormProtocol {
     @Environment(\.dismiss) var dismiss
     
     var formIsValid: Bool {
-        return !fullName.isEmpty
-            && !email.isEmpty
-            && email.contains("@")
-            && !password.isEmpty
-            && password.count >= 8
-            && password == confirmPassword
+        AuthFormRules.registrationIsValid(
+            fullName: fullName,
+            email: email,
+            password: password,
+            confirmPassword: confirmPassword
+        )
     }
     
     var body: some View {

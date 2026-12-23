@@ -17,6 +17,12 @@ enum StripeConfig {
     /// does not pin a specific Stripe account.
     static var publishableKey: String {
         let raw = Bundle.main.object(forInfoDictionaryKey: "StripePublishableKey") as? String ?? ""
+        return normalizedPublishableKey(raw)
+    }
+
+    /// A publishable key is usable only when it is a real `pk_` value.
+    /// Placeholders and unexpanded build settings are treated as missing.
+    static func normalizedPublishableKey(_ raw: String) -> String {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.hasPrefix("pk_"), !trimmed.contains("replace_me"), !trimmed.contains("$(") else {
             return ""

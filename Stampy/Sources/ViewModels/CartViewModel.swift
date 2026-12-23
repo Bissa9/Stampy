@@ -15,9 +15,10 @@ final class CartViewModel: ObservableObject {
     private let itemsKey = "stampy.cart.items"
     private let favoritesKey = "stampy.cart.favorites"
     private let purchasedKey = "stampy.cart.purchased"
-    private let storage = UserDefaults.standard
+    private let storage: UserDefaults
 
-    init() {
+    init(storage: UserDefaults = .standard) {
+        self.storage = storage
         loadPersistedState()
     }
     

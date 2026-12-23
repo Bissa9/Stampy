@@ -18,7 +18,19 @@ enum AuthServiceError: LocalizedError {
     }
 }
 
-struct AuthService {
+/// What `AuthViewModel` needs from sign-in. The real app uses `AuthService`.
+/// Tests pass a fake so they never call Firebase.
+protocol AuthenticationService {
+    var hasSession: Bool { get }
+    func signIn(email: String, password: String) async throws
+    func createUser(email: String, password: String, fullname: String) async throws -> User
+    func fetchUser() async throws -> User?
+    func signOut() throws
+    func deleteAccount() async throws
+    func recordPayment(amount: Double, userId: String) async throws
+}
+
+struct AuthService: AuthenticationService {
     /// Resolved on use so the app can launch before `FirebaseApp.configure()`.
     private var db: Firestore { Firestore.firestore() }
 
@@ -26,9 +38,12 @@ struct AuthService {
         Auth.auth().currentUser
     }
 
-    func signIn(email: String, password: String) async throws -> FirebaseAuth.User {
-        let result = try await Auth.auth().signIn(withEmail: email, password: password)
-        return result.user
+    var hasSession: Bool {
+        currentAuthUser != nil
+    }
+
+    func signIn(email: String, password: String) async throws {
+        _ = try await Auth.auth().signIn(withEmail: email, password: password)
     }
 
     func createUser(email: String, password: String, fullname: String) async throws -> User {

@@ -12,7 +12,11 @@ class StampViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var loadError: String?
 
-    private let stampService = StampService()
+    private let stampService: any StampCatalogServing
+
+    init(stampService: any StampCatalogServing = StampService()) {
+        self.stampService = stampService
+    }
 
     func fetchStamps() async {
         if stamps.isEmpty {

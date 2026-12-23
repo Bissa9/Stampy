@@ -8,6 +8,12 @@ import UIKit
 import FirebaseAuth
 import FirebaseFirestore
 
+/// Catalog reads and uploads. Tests substitute a fake and skip Firestore.
+protocol StampCatalogServing {
+    func fetchStamps() async throws -> [Stamp]
+    func uploadStamp(image: UIImage, name: String, description: String?, menuCategory: String?) async throws
+}
+
 enum StampServiceError: LocalizedError {
     case missingName
     case notSignedIn
@@ -22,7 +28,7 @@ enum StampServiceError: LocalizedError {
     }
 }
 
-struct StampService {
+struct StampService: StampCatalogServing {
     private let db = Firestore.firestore()
     private let images = ImageService()
 
